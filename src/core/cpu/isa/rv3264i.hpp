@@ -1,0 +1,56 @@
+#pragma once
+
+/// RV32I / shared base instruction names (X-macro list for ValidInstruction)
+#define RV3264I_OpCodes \
+    X(Lui) \
+    X(Auipc) \
+    X(Addi) \
+    X(Slti) \
+    X(Sltiu) \
+    X(Xori) \
+    X(Ori) \
+    X(Andi) \
+    X(Slli) \
+    X(Srli) \
+    X(Srai) \
+    X(Add) \
+    X(Sub) \
+    X(Sll) \
+    X(Slt) \
+    X(Sltu) \
+    X(Xor) \
+    X(Srl) \
+    X(Sra) \
+    X(Or) \
+    X(And) \
+    X(Fence) \
+    X(Fence_i) \
+    X(Csrrw) \
+    X(Csrrs) \
+    X(Csrrc) \
+    X(Csrrwi) \
+    X(Csrrsi) \
+    X(Csrrci) \
+    X(Ecall) \
+    X(Ebreak) \
+    X(Uret) \
+    X(Sret) \
+    X(Mret) \
+    X(Wfi) \
+    X(Sfence_vma) \
+    X(Lb) \
+    X(Lh) \
+    X(Lw) \
+    X(Lbu) \
+    X(Lhu) \
+    X(Sb) \
+    X(Sh) \
+    X(Sw) \
+    X(Jal) \
+    X(Jalr) \
+    X(Beq) \
+    X(Bne) \
+    X(Blt) \
+    X(Bge) \
+    X(Bltu) \
+    X(Bgeu)
