@@ -1,3 +1,5 @@
+#!/usr/bin/bash
+
 mkdir -p bin obj
 source project.env
 
@@ -7,7 +9,7 @@ if [[ -z "${PROJECT_NAME}" ]]; then
     exit 1
 else
     error_happened=0
-    rm obj/*
+    rm -f obj/*
     while IFS= read -r -d '' file; do
         filename=$(basename "$file")
         name="${filename%.*}"
