@@ -5,6 +5,79 @@
 #include "decoded.hpp"
 #include "../../../runtime/logging.hpp"
 
+inline int64_t imm_i(uint32_t instruction) {
+    return static_cast<int32_t>(instruction) >> 20;
+}
+
+inline int64_t imm_s(uint32_t instruction) {
+    const int32_t bits = static_cast<int32_t>(
+        ((instruction >> 7) & 0x1F)
+        | ((instruction >> 20) & 0xFE0)
+    );
+    return (bits << 20) >> 20;
+}
+
+inline int64_t imm_b(uint32_t instruction) {
+    const int32_t bits = static_cast<int32_t>(
+        ((instruction >> 7) & 0x1) << 11
+        | ((instruction >> 8) & 0xF) << 1
+        | ((instruction >> 25) & 0x3F) << 5
+        | ((instruction >> 31) & 0x1) << 12
+    );
+    return (bits << 19) >> 19;
+}
+
+inline int64_t imm_u(uint32_t instruction) {
+    return static_cast<int32_t>(instruction & 0xFFFFF000);
+}
+
+inline int64_t imm_j(uint32_t instruction) {
+    const int32_t bits = static_cast<int32_t>(
+        ((instruction >> 12) & 0xFF) << 12
+        | ((instruction >> 20) & 0x1) << 11
+        | ((instruction >> 21) & 0x3FF) << 1
+        | ((instruction >> 31) & 0x1) << 20
+    );
+    return (bits << 11) >> 11;
+}
+
+inline uint64_t extract_immediate(uint32_t instruction) {
+    const uint32_t major_opcode = instruction & 0x7F;
+    const uint32_t funct3 = (instruction >> 12) & 0x7;
+    int64_t value = 0;
+
+    switch (major_opcode) {
+        case 0x37:
+        case 0x17:
+            value = imm_u(instruction);
+            break;
+        case 0x6F:
+            value = imm_j(instruction);
+            break;
+        case 0x63:
+            value = imm_b(instruction);
+            break;
+        case 0x23:
+            value = imm_s(instruction);
+            break;
+        case 0x03:
+        case 0x13:
+        case 0x67:
+        case 0x1B:
+            value = imm_i(instruction);
+            break;
+        case 0x73:
+            if (funct3 == 0x5 || funct3 == 0x6 || funct3 == 0x7) {
+                value = (instruction >> 15) & 0x1F;
+            }
+            break;
+        default:
+            value = 0;
+            break;
+    }
+
+    return static_cast<uint64_t>(value);
+}
 
 inline ValidInstruction identify_instruction(uint32_t instruction) {
     const uint32_t major_opcode = instruction & 0x7F;
@@ -191,6 +264,7 @@ inline Decoded decode_instruction(uint32_t instruction) {
     decoded.rs1 = static_cast<uint8_t>((instruction >> 15) & 0x1F);
     decoded.rs2 = static_cast<uint8_t>((instruction >> 20) & 0x1F);
     decoded.csr = static_cast<uint16_t>((instruction >> 20) & 0xFFF);
+    decoded.imm = extract_immediate(instruction);
     decoded.op = identify_instruction(instruction);
 
     if (decoded.op == ValidInstruction::Illegal) {
@@ -199,12 +273,14 @@ inline Decoded decode_instruction(uint32_t instruction) {
         error(std::format("rs1:  {}\n", decoded.rs1));
         error(std::format("rs2:  {}\n", decoded.rs2));
         error(std::format("csr:  0x{:03X}\n", decoded.csr));
+        error(std::format("imm:  0x{:016X}\n", decoded.imm));
     } else {
         debug(std::format("op:   {}\n", name_of(decoded.op)));
         debug(std::format("rd:   {}\n", decoded.rd));
         debug(std::format("rs1:  {}\n", decoded.rs1));
         debug(std::format("rs2:  {}\n", decoded.rs2));
         debug(std::format("csr:  0x{:03X}\n", decoded.csr));
+        debug(std::format("imm:  0x{:016X}\n", decoded.imm));
     }
 
     return decoded;

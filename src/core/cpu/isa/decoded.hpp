@@ -11,6 +11,7 @@ struct Decoded {
     uint8_t rs1;
     uint8_t rs2;
     uint16_t csr;
+    uint64_t imm;
 
     /// The raw 32-bit instruction this was built from
     uint32_t raw;

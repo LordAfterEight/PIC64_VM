@@ -11,11 +11,11 @@ class Register {
         T value{};
 
     public:
-        void setValue(T val) {
+        void set_value(T val) {
             value = val;
             trace(std::format("Register '{}': set value to: {}", this->name, val));
         }
-        T getValue() const {
+        T get_value() const {
             return value;
         }
 };

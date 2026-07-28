@@ -1,16 +1,15 @@
 #include <cstdint>
-#include "register.hpp"
+#include "core.hpp"
 #include "../../runtime/bus.hpp"
 
 class CPU {
-    public:
-        CPU(Bus* bus) {
-            this->bus = bus;
-            for (int i = 0; i < 32; i++) {
-                registers[i].name = std::format("x{}", i);
-            }
-        }
+    Bus* bus;
 
-        Register<uint64_t> registers[32];
-        Bus* bus;
+    public:
+        Core cores[4];
+
+        CPU(Bus* bus)
+            : cores{Core(bus, 0), Core(bus, 1), Core(bus, 2), Core(bus, 3)}
+            , bus(bus)
+        {}
 };
