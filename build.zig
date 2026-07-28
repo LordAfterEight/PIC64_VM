@@ -46,4 +46,8 @@ pub fn build(b: *std.Build) !void {
 
     const run = b.step("run", "Build and run pic64vm");
     run.dependOn(&run_exe.step);
+
+    // makes sure to recompile when anything in src changes, which will thus also
+    // recompile when new files are added, no longer just on the cpp_files list
+    try run.addWatchInput(b.path("src"));
 }
