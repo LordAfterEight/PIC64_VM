@@ -1,6 +1,5 @@
-#include <cstdint>
 #include "core.hpp"
-#include "../../runtime/bus.hpp"
+#include "runtime/bus.hpp"
 
 class CPU {
     Bus* bus;

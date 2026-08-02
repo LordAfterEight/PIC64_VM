@@ -2,7 +2,6 @@
 #include <cstdint>
 #include <format>
 #include "core/cpu/cpu.hpp"
-#include "core/cpu/isa/decode.hpp"
 #include "runtime/bus.hpp"
 #include "runtime/logging.hpp"
 
@@ -41,10 +40,6 @@ int main() {
         bus.store_u8(0x3000, c);
     }
     bus.store_u8(0x3001, 1);
-
-    for (Core core : cpu.cores ){
-        info(std::format("[CPU] Instantiated core {}\n", core.get_name()));
-    }
 
     return 0;
 }

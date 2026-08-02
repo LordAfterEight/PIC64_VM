@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <format>
 #include "decoded.hpp"
-#include "../../../runtime/logging.hpp"
+#include "runtime/logging.hpp"
 
 inline int64_t imm_i(uint32_t instruction) {
     return static_cast<int32_t>(instruction) >> 20;

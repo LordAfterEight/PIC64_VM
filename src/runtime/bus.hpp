@@ -64,7 +64,7 @@ class Bus {
 
     public:
         Bus(size_t memsize) : memory(memsize) {
-            info(std::format("Allocated {}MiB of RAM\n", memsize / 1024 / 1024));
+            info(std::format("Allocated {} MiB of RAM ({} B)\n", memsize / 1024 / 1024, memsize));
         }
         uint8_t load_u8(uint64_t addr) {
             for (auto* device : mapped_devices) {
