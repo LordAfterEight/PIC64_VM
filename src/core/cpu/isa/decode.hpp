@@ -5,10 +5,16 @@
 #include "decoded.hpp"
 #include "runtime/logging.hpp"
 
+/// @brief Extracts and sign-extends an I-type immediate.
+/// @param instruction The raw instruction.
+/// @return The decoded immediate.
 inline int64_t imm_i(uint32_t instruction) {
     return static_cast<int32_t>(instruction) >> 20;
 }
 
+/// @brief Extracts and sign-extends an S-type immediate.
+/// @param instruction The raw instruction.
+/// @return The decoded immediate.
 inline int64_t imm_s(uint32_t instruction) {
     const int32_t bits = static_cast<int32_t>(
         ((instruction >> 7) & 0x1F)
@@ -17,6 +23,9 @@ inline int64_t imm_s(uint32_t instruction) {
     return (bits << 20) >> 20;
 }
 
+/// @brief Extracts and sign-extends a B-type immediate.
+/// @param instruction The raw instruction.
+/// @return The decoded immediate.
 inline int64_t imm_b(uint32_t instruction) {
     const int32_t bits = static_cast<int32_t>(
         ((instruction >> 7) & 0x1) << 11
@@ -27,10 +36,16 @@ inline int64_t imm_b(uint32_t instruction) {
     return (bits << 19) >> 19;
 }
 
+/// @brief Extracts and sign-extends a U-type immediate.
+/// @param instruction The raw instruction.
+/// @return The decoded immediate.
 inline int64_t imm_u(uint32_t instruction) {
     return static_cast<int32_t>(instruction & 0xFFFFF000);
 }
 
+/// @brief Extracts and sign-extends a J-type immediate.
+/// @param instruction The raw instruction.
+/// @return The decoded immediate.
 inline int64_t imm_j(uint32_t instruction) {
     const int32_t bits = static_cast<int32_t>(
         ((instruction >> 12) & 0xFF) << 12
@@ -41,6 +56,9 @@ inline int64_t imm_j(uint32_t instruction) {
     return (bits << 11) >> 11;
 }
 
+/// @brief Extracts the immediate represented by an instruction.
+/// @param instruction The raw instruction.
+/// @return The decoded immediate, or zero when the instruction has no supported immediate.
 inline uint64_t extract_immediate(uint32_t instruction) {
     const uint32_t major_opcode = instruction & 0x7F;
     const uint32_t funct3 = (instruction >> 12) & 0x7;
@@ -79,6 +97,9 @@ inline uint64_t extract_immediate(uint32_t instruction) {
     return static_cast<uint64_t>(value);
 }
 
+/// @brief Identifies an instruction from its encoding.
+/// @param instruction The raw instruction.
+/// @return The recognized instruction, or ValidInstruction::Illegal.
 inline ValidInstruction identify_instruction(uint32_t instruction) {
     const uint32_t major_opcode = instruction & 0x7F;
     const uint32_t funct3 = (instruction >> 12) & 0x7;
@@ -257,7 +278,11 @@ inline ValidInstruction identify_instruction(uint32_t instruction) {
     }
 }
 
-inline Decoded decode_instruction(uint32_t instruction) {
+/// @brief Decodes a raw instruction into its component fields.
+/// @param instruction The raw instruction.
+/// @param print_decoding Whether to print successfully decoded fields.
+/// @return The decoded instruction fields.
+inline Decoded decode_instruction(uint32_t instruction, bool print_decoding = true) {
     Decoded decoded{};
     decoded.raw = instruction;
     decoded.rd = static_cast<uint8_t>((instruction >> 7) & 0x1F);
@@ -274,13 +299,13 @@ inline Decoded decode_instruction(uint32_t instruction) {
         error(std::format("rs2:  {}\n", decoded.rs2));
         error(std::format("csr:  0x{:03X}\n", decoded.csr));
         error(std::format("imm:  0x{:016X}\n", decoded.imm));
-    } else {
-        debug(std::format("op:   {}\n", name_of(decoded.op)));
-        debug(std::format("rd:   {}\n", decoded.rd));
-        debug(std::format("rs1:  {}\n", decoded.rs1));
-        debug(std::format("rs2:  {}\n", decoded.rs2));
-        debug(std::format("csr:  0x{:03X}\n", decoded.csr));
-        debug(std::format("imm:  0x{:016X}\n", decoded.imm));
+    } else if (print_decoding) {
+        trace("Decoder", std::format("op:   {}\n", name_of(decoded.op)));
+        trace("Decoder", std::format("rd:   {}\n", decoded.rd));
+        trace("Decoder", std::format("rs1:  {}\n", decoded.rs1));
+        trace("Decoder", std::format("rs2:  {}\n", decoded.rs2));
+        trace("Decoder", std::format("csr:  0x{:03X}\n", decoded.csr));
+        trace("Decoder", std::format("imm:  0x{:016X}\n", decoded.imm));
     }
 
     return decoded;

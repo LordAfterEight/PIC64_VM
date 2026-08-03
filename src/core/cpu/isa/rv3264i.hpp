@@ -1,6 +1,6 @@
 #pragma once
 
-/// RV32I / shared base instruction names (X-macro list for ValidInstruction)
+/// @brief RV32I and shared base instruction names for ValidInstruction.
 #define RV3264I_OpCodes \
     X(Lui) \
     X(Auipc) \

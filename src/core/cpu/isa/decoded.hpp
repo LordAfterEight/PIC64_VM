@@ -3,16 +3,21 @@
 #include <cstdint>
 #include "instr.hpp"
 
-/// A 32-bit instruction broken down into usable parts
+/// @brief A 32-bit instruction broken down into usable parts.
 struct Decoded {
-    /// Can only ever be a validated ISA enum variant
+    /// @brief The validated ISA operation.
     ValidInstruction op;
+    /// @brief The destination register index.
     uint8_t rd;
+    /// @brief The first source register index.
     uint8_t rs1;
+    /// @brief The second source register index.
     uint8_t rs2;
+    /// @brief The control and status register address.
     uint16_t csr;
+    /// @brief The decoded immediate value.
     uint64_t imm;
 
-    /// The raw 32-bit instruction this was built from
+    /// @brief The raw 32-bit instruction this was built from.
     uint32_t raw;
 };

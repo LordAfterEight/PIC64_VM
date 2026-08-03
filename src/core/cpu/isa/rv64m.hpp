@@ -1,6 +1,6 @@
 #pragma once
 
-/// RV64M instruction names (X-macro list for ValidInstruction)
+/// @brief RV64M instruction names for ValidInstruction.
 #define RV64M_OpCodes \
     X(Mul) \
     X(Mulh) \
